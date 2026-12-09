@@ -5,7 +5,8 @@ from src.transport import dataforseo_task_contract_transport
 func check(condition, label) { if !condition { eprint("not ok - " + label); exit(1) } }
 keypair := rsa_generate_keypair(2048)
 env_set("SEARCHBRIDGE_LEGACY_TEST_KEY", keypair["public"])
-manifest := "/tmp/searchbridge-legacy-budget-" + to_string(current_timestamp()) + ".json"
+temp_root := env_or("TMPDIR", env_or("TEMP", "/tmp"))
+manifest := temp_root + "/searchbridge-legacy-budget-" + to_string(current_timestamp()) + ".json"
 signature := manifest + ".sig"
 cases := [
 	["metered", [], false, 0, "paid legacy requests require consent and budgets"],
