@@ -17,7 +17,8 @@ csv_started := performance_now(); csv_result := bounded_csv_parse(csv, row_count
 if !csv_result["ok"] { eprint(csv_result["error"]); exit(1) }
 
 cursor_sequence(["a", "b", "c"], 3); async_task_sequence([{"id": "task", "status": "pending", "elapsed_ms": 1}, {"id": "task", "status": "completed", "elapsed_ms": 1}], 2, 10)
-stream_path := "/tmp/searchbridge-expansion-benchmark-" + to_string(current_timestamp()) + ".jsonl"; stream_started := performance_now(); streamed := stream_synthetic_jsonl(stream_path, row_count, 16777216); stream_ms := performance_now() - stream_started
+temp_root := env_or("TMPDIR", env_or("TEMP", "/tmp"))
+stream_path := temp_root + "/searchbridge-expansion-benchmark-" + to_string(current_timestamp()) + ".jsonl"; stream_started := performance_now(); streamed := stream_synthetic_jsonl(stream_path, row_count, 16777216); stream_ms := performance_now() - stream_started
 if !streamed["ok"] { eprint(streamed["error"]); exit(1) }; delete_file(stream_path)
 
 catalog_bytes := utf8_size(to_json(agent_catalog())); registry_count := len(keys(adapters()))
