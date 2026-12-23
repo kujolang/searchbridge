@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4 — 2026-12-22
+
+- Hash the staged runtime bytes without passing Windows filenames to the checksum formatter. This removes an erroneous escape prefix in the Windows manifest.
+- Compare the archived executable to its manifest on every platform. Bundles retain Kujo 1.11.0.
+
 ## 1.0.3 — 2026-12-22
 
 - Pin release bundles, platform smoke tests and independent verification to official Kujo 1.11.0 binaries.
