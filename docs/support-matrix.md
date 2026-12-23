@@ -7,7 +7,7 @@ This matrix is the authoritative v1 support boundary. SearchBridge fetches and n
 | Surface | v1 support |
 | --- | --- |
 | SearchBridge | 1.0.x contracts and release assets |
-| Kujo | 1.2.3, source commit `67e880a9688dd5770d4a67311d45aa551e6a6fd6` |
+| Kujo | 1.11.0, source commit `82c79a67849d8b8c1ddf6998df3a64dea2c7aadc` |
 | Linux | x86_64 self-contained bundle, built and exercised on `ubuntu-latest` |
 | macOS | x86_64 bundle on `macos-15-intel`; arm64 bundle on `macos-15` |
 | Windows | x86_64 bundle on `windows-latest` |

@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 env:
-  KUJO_COMMIT: 67e880a9688dd5770d4a67311d45aa551e6a6fd6
+  KUJO_COMMIT: 82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
 jobs:
   launcher-package:
     strategy:
@@ -28,27 +28,19 @@ jobs:
         with:
           persist-credentials: false
           path: searchbridge
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install checksum-verified Kujo 1.11.0
+        id: runtime
+        uses: kujolang/kujo/.github/actions/setup-kujo@82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
         with:
-          persist-credentials: false
-          repository: kujolang/kujo
-          ref: ${{ env.KUJO_COMMIT }}
-          path: kujo
+          version: v1.11.0
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
-      - name: Install Windows OpenSSL dependency
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install openssl:x64-windows-static-md
-          "VCPKG_ROOT=$env:VCPKG_INSTALLATION_ROOT" | Out-File -FilePath $env:GITHUB_ENV -Append
-      - run: cargo build --release --locked --manifest-path kujo/Cargo.toml
       - name: POSIX launcher and package smoke
         if: runner.os != 'Windows'
         working-directory: searchbridge
         env:
-          KUJO_BIN: ${{ github.workspace }}/kujo/target/release/kujo
+          KUJO_BIN: ${{ steps.runtime.outputs.kujo-path }}
         run: |
           ./searchbridge version
           ./searchbridge analytics --fixture --offline --deterministic
@@ -59,7 +51,7 @@ jobs:
         shell: bash
         working-directory: searchbridge
         env:
-          KUJO_BIN: ${{ runner.os == 'Windows' && format('{0}/kujo/target/release/kujo.exe', github.workspace) || format('{0}/kujo/target/release/kujo', github.workspace) }}
+          KUJO_BIN: ${{ steps.runtime.outputs.kujo-path }}
         run: |
           archive="$(bash scripts/build_runtime_bundle.sh '${{ matrix.platform }}')"
           first="$(bash scripts/sha256.sh "$archive" | awk '{print $1}')"
@@ -99,7 +91,7 @@ jobs:
         shell: pwsh
         working-directory: searchbridge
         env:
-          KUJO_BIN: ${{ github.workspace }}\kujo\target\release\kujo.exe
+          KUJO_BIN: ${{ steps.runtime.outputs.kujo-path }}
         run: |
           .\searchbridge.ps1 version
           .\searchbridge.ps1 analytics --fixture --offline --deterministic

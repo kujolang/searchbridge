@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 env:
-  KUJO_COMMIT: 67e880a9688dd5770d4a67311d45aa551e6a6fd6
+  KUJO_COMMIT: 82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
 jobs:
   kujo-native:
     runs-on: ubuntu-latest
@@ -13,12 +13,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install checksum-verified Kujo 1.11.0
+        id: runtime
+        uses: kujolang/kujo/.github/actions/setup-kujo@82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
         with:
-          persist-credentials: false
-          repository: kujolang/kujo
-          ref: ${{ env.KUJO_COMMIT }}
-          path: .runtime/kujo
+          version: v1.11.0
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
@@ -31,9 +30,7 @@ jobs:
         with:
           go-version: '1.25'
           cache-dependency-path: sdk/go/go.mod
-      - name: Build pinned Kujo runtime
-        run: cargo build --release --locked --manifest-path .runtime/kujo/Cargo.toml
       - name: Validate
         env:
-          KUJO_BIN: ${{ github.workspace }}/.runtime/kujo/target/release/kujo
+          KUJO_BIN: ${{ steps.runtime.outputs.kujo-path }}
         run: bash scripts/validate.sh

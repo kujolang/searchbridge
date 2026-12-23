@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.3 — 2026-12-22
+
+- Pin release bundles, platform smoke tests and independent verification to official Kujo 1.11.0 binaries.
 
 - Enforce offline telemetry, provider response and elapsed-time limits, and aggregate live batch budgets.
 - Bind signed adapter verification and MCP evidence queries to bounded snapshots. Validate an adapter's identity before provider activity.
