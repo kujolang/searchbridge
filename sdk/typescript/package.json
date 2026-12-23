@@ -1,6 +1,6 @@
 {
   "name": "@kujolang/searchbridge",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Typed local CLI SDK for SearchBridge",
   "license": "MIT",
   "type": "module",

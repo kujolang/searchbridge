@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 env:
-  KUJO_COMMIT: 67e880a9688dd5770d4a67311d45aa551e6a6fd6
+  KUJO_COMMIT: 82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
 jobs:
   qualify:
     runs-on: ubuntu-latest
@@ -17,12 +17,11 @@ jobs:
         with:
           persist-credentials: false
           path: searchbridge
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install checksum-verified Kujo 1.11.0
+        id: runtime
+        uses: kujolang/kujo/.github/actions/setup-kujo@82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
         with:
-          persist-credentials: false
-          repository: kujolang/kujo
-          ref: ${{ env.KUJO_COMMIT }}
-          path: kujo
+          version: v1.11.0
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
@@ -35,12 +34,10 @@ jobs:
         with:
           go-version-file: searchbridge/sdk/go/go.mod
           cache-dependency-path: searchbridge/sdk/go/go.mod
-      - name: Build exact supported runtime
-        run: cargo build --release --locked --manifest-path kujo/Cargo.toml
       - name: Qualify clean checkout and build evidence
         working-directory: searchbridge
         env:
-          KUJO_BIN: ${{ github.workspace }}/kujo/target/release/kujo
+          KUJO_BIN: ${{ steps.runtime.outputs.kujo-path }}
         run: |
           set -euo pipefail
           test -z "$(git status --porcelain)"

@@ -14,15 +14,14 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install checksum-verified Kujo 1.11.0
+        id: runtime
+        uses: kujolang/kujo/.github/actions/setup-kujo@82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
         with:
-          repository: kujolang/kujo
-          ref: 67e880a9688dd5770d4a67311d45aa551e6a6fd6
-          path: .runtime/kujo
+          version: v1.11.0
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
-      - run: cargo build --release --manifest-path .runtime/kujo/Cargo.toml
       - id: google-auth
         name: Mint short-lived Google access token with workload identity
         if: ${{ vars.GOOGLE_WORKLOAD_IDENTITY_PROVIDER != '' && vars.GOOGLE_SERVICE_ACCOUNT != '' }}
@@ -39,7 +38,7 @@ jobs:
           export_environment_variables: false
       - name: Run bounded operation-level live matrix
         env:
-          KUJO_BIN: ${{ github.workspace }}/.runtime/kujo/target/release/kujo
+          KUJO_BIN: ${{ steps.runtime.outputs.kujo-path }}
           SEARCHBRIDGE_SOURCE_COMMIT: ${{ github.sha }}
           SEARCHBRIDGE_GSC_TOKEN: ${{ steps.google-auth.outputs.access_token || secrets.SEARCHBRIDGE_GSC_TOKEN }}
           SEARCHBRIDGE_GSC_PROPERTY: ${{ vars.SEARCHBRIDGE_GSC_PROPERTY }}

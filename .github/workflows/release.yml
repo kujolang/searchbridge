@@ -16,7 +16,7 @@ on:
 permissions:
   contents: read
 env:
-  KUJO_COMMIT: 67e880a9688dd5770d4a67311d45aa551e6a6fd6
+  KUJO_COMMIT: 82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
   RELEASE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 jobs:
   runtime-bundles:
@@ -47,28 +47,19 @@ jobs:
           set -euo pipefail
           [[ "$RELEASE_REF" =~ ^v1\.[0-9]+\.[0-9]+$ ]]
           git show-ref --verify --quiet "refs/tags/$RELEASE_REF"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install checksum-verified Kujo 1.11.0
+        id: runtime
+        uses: kujolang/kujo/.github/actions/setup-kujo@82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
         with:
-          repository: kujolang/kujo
-          ref: ${{ env.KUJO_COMMIT }}
-          path: kujo
+          version: v1.11.0
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
-      - name: Install Windows OpenSSL dependency
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install openssl:x64-windows-static-md
-          "VCPKG_ROOT=$env:VCPKG_INSTALLATION_ROOT" | Out-File -FilePath $env:GITHUB_ENV -Append
-      - name: Build exact tagged Kujo runtime
-        working-directory: searchbridge
-        run: cargo build --release --locked --manifest-path ../kujo/Cargo.toml
       - name: Build exact tagged runtime bundle twice
         shell: bash
         working-directory: searchbridge
         env:
-          KUJO_BIN: ${{ runner.os == 'Windows' && format('{0}/kujo/target/release/kujo.exe', github.workspace) || format('{0}/kujo/target/release/kujo', github.workspace) }}
+          KUJO_BIN: ${{ steps.runtime.outputs.kujo-path }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$(git rev-list -n 1 "$RELEASE_REF")"
@@ -97,11 +88,11 @@ jobs:
           set -euo pipefail
           [[ "$RELEASE_REF" =~ ^v1\.[0-9]+\.[0-9]+$ ]]
           git show-ref --verify --quiet "refs/tags/$RELEASE_REF"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install checksum-verified Kujo 1.11.0
+        id: runtime
+        uses: kujolang/kujo/.github/actions/setup-kujo@82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
         with:
-          repository: kujolang/kujo
-          ref: ${{ env.KUJO_COMMIT }}
-          path: .runtime/kujo
+          version: v1.11.0
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
@@ -115,13 +106,12 @@ jobs:
           go-version-file: sdk/go/go.mod
       - name: Verify tag and build SDK, source, SBOM, and provenance artifacts
         env:
-          KUJO_BIN: ${{ github.workspace }}/.runtime/kujo/target/release/kujo
+          KUJO_BIN: ${{ steps.runtime.outputs.kujo-path }}
         run: |
           set -euo pipefail
           release_sha="$(git rev-list -n 1 "$RELEASE_REF")"
           test "$(git rev-parse HEAD)" = "$release_sha"
           test "v$(tr -d '\r\n' < VERSION)" = "$RELEASE_REF"
-          cargo build --release --locked --manifest-path .runtime/kujo/Cargo.toml
           bash scripts/validate.sh
           bash scripts/package_sdks.sh
           "$KUJO_BIN" run scripts/release_artifacts.kujo
