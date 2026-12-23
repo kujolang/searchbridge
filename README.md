@@ -1,6 +1,6 @@
 # SearchBridge
 
-[![Version](https://img.shields.io/badge/version-1.0.3-black)](VERSION)
+[![Version](https://img.shields.io/badge/version-1.0.4-black)](VERSION)
 [![CI](https://github.com/kujolang/searchbridge/actions/workflows/validate.yml/badge.svg)](https://github.com/kujolang/searchbridge/actions/workflows/validate.yml)
 [![License](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 [![built with Kujo](https://img.shields.io/badge/built%20with-Kujo-white.svg)](https://github.com/kujolang/kujo)
@@ -12,9 +12,9 @@ measurements with their sources; it does not interpret SEO performance.
 The application, adapters, normalizers, tests, and release tools are written in
 Kujo. Small POSIX and PowerShell launchers run it on each supported platform.
 
-## What's new in 1.0.3
+## What's new in 1.0.4
 
-SearchBridge 1.0.3 bounds provider responses and live batch work, isolates offline telemetry and preserves stored evidence during reads. Bundles use Kujo 1.11.0.
+SearchBridge 1.0.4 fixes the runtime digest in Windows bundle manifests. Each bundle now checks the archived executable against its manifest before publication. Use 1.0.4 in place of 1.0.3 for Windows.
 
 ### Included 1.0.1 improvements
 
@@ -32,11 +32,11 @@ and [changelog](CHANGELOG.md).
 
 Install a self-contained GitHub release bundle and verify its checksum. The
 release includes SDK archives; public npm and crates.io packages are not offered.
-Select the v1.0.3 bundle for the operating system and CPU in the
+Select the v1.0.4 bundle for the operating system and CPU in the
 [support matrix](docs/support-matrix.md):
 
 ```bash
-VERSION=1.0.3
+VERSION=1.0.4
 PLATFORM=linux-x64
 BASE="https://github.com/kujolang/searchbridge/releases/download/v${VERSION}"
 curl -fSLO "$BASE/searchbridge-${VERSION}-${PLATFORM}.tar.gz"
